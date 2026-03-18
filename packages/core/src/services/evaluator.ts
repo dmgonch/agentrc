@@ -27,6 +27,7 @@ type EvalRunOptions = {
   model: string;
   judgeModel: string;
   outputPath?: string;
+  timeout?: number;
   onProgress?: (message: string) => void;
 };
 
@@ -128,7 +129,8 @@ export async function runEval(
         model: options.model,
         systemMessage: baseSystemMessage,
         phase: "withoutInstructions",
-        workingDirectory: caseWorkingDir
+        workingDirectory: caseWorkingDir,
+        timeoutMs: options.timeout
       });
 
       progress(`Running eval ${index + 1}/${total}: ${id} (with instructions)...`);
@@ -137,7 +139,8 @@ export async function runEval(
         model: options.model,
         systemMessage: [baseSystemMessage, instructionText].filter(Boolean).join("\n\n"),
         phase: "withInstructions",
-        workingDirectory: caseWorkingDir
+        workingDirectory: caseWorkingDir,
+        timeoutMs: options.timeout
       });
 
       progress(`Running eval ${index + 1}/${total}: ${id} (judging)...`);
@@ -146,7 +149,8 @@ export async function runEval(
         prompt: testCase.prompt,
         expectation: testCase.expectation,
         withoutInstructions: withoutResult.content,
-        withInstructions: withResult.content
+        withInstructions: withResult.content,
+        timeoutMs: options.timeout
       });
 
       const metrics: EvalMetrics = {
@@ -213,6 +217,7 @@ type AskOptions = {
   systemMessage?: string;
   phase: EvalPhase;
   workingDirectory?: string;
+  timeoutMs?: number;
 };
 
 type AskResult = {
@@ -241,7 +246,7 @@ async function askOnce(client: CopilotClient, options: AskOptions): Promise<AskR
     }
   });
 
-  await session.sendAndWait({ prompt: options.prompt }, 120000);
+  await session.sendAndWait({ prompt: options.prompt }, options.timeoutMs ?? 120000);
   await session.destroy();
   const finishedAt = Date.now();
   return {
@@ -261,6 +266,7 @@ type JudgeOptions = {
   expectation: string;
   withoutInstructions: string;
   withInstructions: string;
+  timeoutMs?: number;
 };
 
 type JudgeResult = {
@@ -308,7 +314,7 @@ async function judge(
     "Return JSON only."
   ].join("\n");
 
-  await session.sendAndWait({ prompt }, 120000);
+  await session.sendAndWait({ prompt }, options.timeoutMs ?? 120000);
   await session.destroy();
 
   const finishedAt = Date.now();

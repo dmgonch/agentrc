@@ -109,6 +109,7 @@ export function runCli(argv: string[]): void {
     .option("--init", "Create a starter agentrc.eval.json file")
     .option("--count <number>", "Number of eval cases to generate (with --init)")
     .option("--fail-level <number>", "Exit with error if pass rate (%) falls below threshold")
+    .option("--timeout <minutes>", "Per-case session timeout in minutes", "2")
     .action(withGlobalOpts(evalCommand));
 
   program

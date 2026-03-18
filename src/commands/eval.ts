@@ -22,6 +22,7 @@ type EvalOptions = {
   count?: string;
   listModels?: boolean;
   failLevel?: string;
+  timeout?: string;
   json?: boolean;
   quiet?: boolean;
 };
@@ -122,6 +123,7 @@ export async function evalCommand(
       model: options.model ?? DEFAULT_MODEL,
       judgeModel: options.judgeModel ?? DEFAULT_JUDGE_MODEL,
       outputPath: options.output,
+      timeout: Number.parseInt(options.timeout ?? "2", 10) * 60000,
       onProgress: (msg) => progress.update(msg)
     });
 
