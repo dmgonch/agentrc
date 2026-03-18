@@ -293,6 +293,7 @@ type GenerateInstructionsOptions = {
   strategy?: InstructionStrategy;
   detailDir?: string;
   claudeMd?: boolean;
+  timeoutMs?: number;
 };
 
 export async function generateCopilotInstructions(
@@ -379,7 +380,7 @@ When you have the complete markdown content, call the \`emit_file_content\` tool
     progress("Analyzing codebase...");
     let sendError: unknown;
     try {
-      await session.sendAndWait({ prompt }, 180000);
+      await session.sendAndWait({ prompt }, options.timeoutMs ?? 180000);
     } catch (err) {
       sendError = err;
     } finally {
@@ -403,6 +404,7 @@ type GenerateAreaInstructionsOptions = {
   strategy?: InstructionStrategy;
   detailDir?: string;
   claudeMd?: boolean;
+  timeoutMs?: number;
 };
 
 export async function generateAreaInstructions(
@@ -497,7 +499,7 @@ ${existingSection ? `- Do NOT duplicate content already covered by existing inst
     progress(`Analyzing area "${area.name}"...`);
     let sendError: unknown;
     try {
-      await session.sendAndWait({ prompt }, 180000);
+      await session.sendAndWait({ prompt }, options.timeoutMs ?? 180000);
     } catch (err) {
       sendError = err;
     } finally {
@@ -726,6 +728,7 @@ async function generateNestedHub(
     childAreas?: Area[];
     model?: string;
     onProgress?: (message: string) => void;
+    timeoutMs?: number;
   }
 ): Promise<HubResult> {
   const progress = options.onProgress ?? (() => {});
@@ -811,7 +814,7 @@ ${existingSection ? `- Do NOT duplicate content from existing instruction files\
 
   let sendError: unknown;
   try {
-    await session.sendAndWait({ prompt }, 180000);
+    await session.sendAndWait({ prompt }, options.timeoutMs ?? 180000);
   } catch (err) {
     sendError = err;
   } finally {
@@ -839,6 +842,7 @@ async function generateNestedDetail(
     area?: Area;
     model?: string;
     onProgress?: (message: string) => void;
+    timeoutMs?: number;
   }
 ): Promise<string> {
   const progress = options.onProgress ?? (() => {});
@@ -903,7 +907,7 @@ When you have the complete markdown content, call the \`emit_file_content\` tool
 
   let sendError: unknown;
   try {
-    await session.sendAndWait({ prompt }, 180000);
+    await session.sendAndWait({ prompt }, options.timeoutMs ?? 180000);
   } catch (err) {
     sendError = err;
   } finally {
@@ -950,7 +954,8 @@ export async function generateNestedInstructions(
       area: options.area,
       childAreas: options.childAreas,
       model: options.model,
-      onProgress: options.onProgress
+      onProgress: options.onProgress,
+      timeoutMs: options.timeoutMs
     });
 
     // Determine output paths
@@ -978,7 +983,8 @@ export async function generateNestedInstructions(
           topic,
           area: options.area,
           model: options.model,
-          onProgress: options.onProgress
+          onProgress: options.onProgress,
+          timeoutMs: options.timeoutMs
         });
         if (detailContent) {
           result.details.push({
@@ -1027,6 +1033,7 @@ export async function generateNestedAreaInstructions(
     model: options.model,
     onProgress: options.onProgress,
     detailDir: options.detailDir,
-    claudeMd: options.claudeMd
+    claudeMd: options.claudeMd,
+    timeoutMs: options.timeoutMs
   });
 }

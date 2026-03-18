@@ -132,6 +132,7 @@ export function runCli(argv: string[]): void {
     .option("--strategy <mode>", "Instruction strategy (flat or nested)")
     .option("--claude-md", "Generate CLAUDE.md files alongside AGENTS.md (nested strategy)")
     .option("--dry-run", "Preview generated files without writing anything")
+    .option("--timeout <minutes>", "Per-session timeout in minutes", "3")
     .action(withGlobalOpts(instructionsCommand));
 
   program

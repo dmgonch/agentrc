@@ -39,6 +39,7 @@ type InstructionsOptions = {
   strategy?: string;
   claudeMd?: boolean;
   dryRun?: boolean;
+  timeout?: string;
 };
 
 export async function instructionsCommand(options: InstructionsOptions): Promise<void> {
@@ -86,7 +87,8 @@ export async function instructionsCommand(options: InstructionsOptions): Promise
             model: options.model,
             onProgress: shouldLog(options) ? (msg) => progress.update(msg) : undefined,
             detailDir,
-            claudeMd
+            claudeMd,
+            timeoutMs: Number.parseInt(options.timeout ?? "3", 10) * 60000
           });
           if (options.dryRun) {
             const dryFiles = [
@@ -156,7 +158,8 @@ export async function instructionsCommand(options: InstructionsOptions): Promise
           progress.update("Generating instructions...");
           content = await generateCopilotInstructions({
             repoPath,
-            model: options.model
+            model: options.model,
+            timeoutMs: Number.parseInt(options.timeout ?? "3", 10) * 60000
           });
         } catch (error) {
           const msg =
@@ -283,7 +286,8 @@ export async function instructionsCommand(options: InstructionsOptions): Promise
               model: options.model,
               onProgress: shouldLog(options) ? (msg) => progress.update(msg) : undefined,
               detailDir,
-              claudeMd
+              claudeMd,
+              timeoutMs: Number.parseInt(options.timeout ?? "3", 10) * 60000
             });
             if (options.dryRun) {
               const dryFiles = [
@@ -334,7 +338,8 @@ export async function instructionsCommand(options: InstructionsOptions): Promise
               repoPath,
               area,
               model: options.model,
-              onProgress: shouldLog(options) ? (msg) => progress.update(msg) : undefined
+              onProgress: shouldLog(options) ? (msg) => progress.update(msg) : undefined,
+              timeoutMs: Number.parseInt(options.timeout ?? "3", 10) * 60000
             });
 
             if (!body.trim()) {
